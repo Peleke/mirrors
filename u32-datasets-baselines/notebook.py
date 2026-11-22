@@ -20,5 +20,4 @@ SECTIONS = [
 
 # %%
 if __name__ == "__main__":
-    print("
-".join(f"{i + 1}. {s}" for i, s in enumerate(SECTIONS)))
+    print("\n".join(f"{i + 1}. {s}" for i, s in enumerate(SECTIONS)))
