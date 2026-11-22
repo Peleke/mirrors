@@ -1,0 +1,6 @@
+[project]
+name = "mirrors-u31-threat-models"
+version = "0.0.0"
+description = "mirrors [3.1] threat models, specs, and can-vs-will companion notebook"
+requires-python = ">=3.11"
+dependencies = []

@@ -1,0 +1,6 @@
+[project]
+name = "mirrors-u35-control"
+version = "0.0.0"
+description = "mirrors [3.5] control: putting the eval in the merge path companion notebook"
+requires-python = ">=3.11"
+dependencies = []

@@ -1,0 +1,6 @@
+[project]
+name = "mirrors-u33-running-evals"
+version = "0.0.0"
+description = "mirrors [3.3] running an eval and reading what it did companion notebook"
+requires-python = ">=3.11"
+dependencies = []

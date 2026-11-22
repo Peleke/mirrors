@@ -1,0 +1,6 @@
+[project]
+name = "mirrors-u32-datasets-baselines"
+version = "0.0.0"
+description = "mirrors [3.2] gold sets and the do-nothing baseline companion notebook"
+requires-python = ">=3.11"
+dependencies = []
