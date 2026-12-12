@@ -12,6 +12,7 @@ datasets and baselines, running evals, agent evals, and control.
 | `u34-agent-evals/` | [3.4] agent evals and elicitation | pending | pending |
 | `u35-control/` | [3.5] control: the eval in the merge path | pending | pending |
 | `results/` | the demo's pre-registered results | pending | pending |
+| `imbalanced-metrics/` | reading a classifier under class imbalance: thresholds, prevalence, AUROC vs average precision | pending | pending |
 
 The worked example (a database agent scored on fixtures with known answers) lives in its own repo, `db-agent-evals`.
 
