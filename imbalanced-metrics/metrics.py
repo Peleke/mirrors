@@ -51,6 +51,25 @@ def threshold_metrics(c):
     )
 
 
+def pair_shares(pos, neg):
+    """Exact shares of (yes, no) pairs where the yes scores higher, and where the two scores tie."""
+    neg_sorted = np.sort(neg)
+    below = np.searchsorted(neg_sorted, pos, side="left")  # noes scoring lower than each yes
+    at_or_below = np.searchsorted(neg_sorted, pos, side="right")
+    pairs = len(pos) * len(neg)
+    return dict(
+        pair_strict_win_share=float(below.sum() / pairs),
+        pair_tie_share=float((at_or_below - below).sum() / pairs),
+    )
+
+
+def found_in_top_k(ranked_labels, ranked_scores, k):
+    """Yeses among the k highest scores. Fails if a tie straddles rank k, since the top k would then be ambiguous."""
+    if k < len(ranked_scores) and ranked_scores[k - 1] == ranked_scores[k]:
+        raise ValueError(f"a tie straddles rank {k}: the top-{k} list is not well defined")
+    return int(ranked_labels[:k].sum())
+
+
 def compute():
     y, p = load()
     n, n_yes = len(y), int(y.sum())
@@ -78,7 +97,11 @@ def compute():
     pos, neg = p[y == 1], p[y == 0]
     i = rng.integers(0, len(pos), PAIRS)
     j = rng.integers(0, len(neg), PAIRS)
-    v["pair_sample_rate"] = float((pos[i] > neg[j]).mean())
+    v["pair_sample_rate"] = float((pos[i] > neg[j]).mean())  # counts strict wins only
+
+    # The same probability over every (yes, no) pair, split into strict wins and ties.
+    # AUROC = strict-win share + half the tie share.
+    v.update(pair_shares(pos, neg))
 
     # Average precision as a walk: rank by score, note precision at each yes, average.
     order = np.argsort(-p, kind="stable")
@@ -88,8 +111,7 @@ def compute():
     v["tied_scores"] = int(n - len(np.unique(p)))
 
     # The top-k call list.
-    assert p[order][K - 1] != p[order][K], "a tie straddles rank k"
-    found = int(ranked[:K].sum())
+    found = found_in_top_k(ranked, p[order], K)
     v.update(
         k=K,
         found_at_k=found,
@@ -133,7 +155,8 @@ def main():
     print("\n== ranking metrics (from scores) ==")
     print(f"AUROC                         {v['auroc']:.4f}")
     print(f"AUROC on 0/1 decisions        {v['auroc_on_decisions_050']:.4f}  <- wrong input, no error")
-    print(f"P(yes outscores no), {PAIRS:,} random pairs: {v['pair_sample_rate']:.4f}")
+    print(f"P(yes outscores no), {PAIRS:,} random pairs: {v['pair_sample_rate']:.4f}  (strict wins only)")
+    print(f"all pairs: strict wins {v['pair_strict_win_share']:.4f}, ties {v['pair_tie_share']:.4f}")
     print(f"average precision             {v['average_precision']:.4f}")
     print(f"AP / prevalence               {v['ap_over_prevalence']:.2f}")
     print(f"walk-down AP, ties one by one {v['walk_ap_ungrouped']:.4f}  ({v['tied_scores']} tied scores)")
