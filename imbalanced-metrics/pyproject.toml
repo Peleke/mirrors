@@ -5,7 +5,6 @@ description = "mirrors: reading a binary classifier under class imbalance (thres
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.0",
-    "pandas>=2.2",
     "scikit-learn>=1.5",
 ]
 

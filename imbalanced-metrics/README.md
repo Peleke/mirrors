@@ -261,7 +261,7 @@ metrics don't depend on τ, so both value columns match for them.
   not known before a call is performed" and that it "should be discarded if the intention is to have a realistic
   predictive model".
 - **Scores:** `data/rf_scores.npz` holds `y_test` (the 9,043 test labels) and `rf_prob` (the forest's probability of
-  "yes" for each test customer). It also holds scores from two other models that this folder doesn't use.
+  "yes" for each test customer).
 - The scores come from a random forest trained on the training 80% of that split. The training code isn't included in
   this folder; `metrics.py` starts from the saved scores.
 

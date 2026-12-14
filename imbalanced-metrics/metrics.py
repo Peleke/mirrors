@@ -10,7 +10,6 @@ Run: uv run metrics.py
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from sklearn.metrics import average_precision_score, confusion_matrix, roc_auc_score
 
 HERE = Path(__file__).parent
@@ -143,12 +142,12 @@ def main():
         print(f"  flagged (TP + FP): {v['flagged_' + tag]}")
 
     rows = ["accuracy", "precision", "recall", "f1", "fpr", "specificity"]
-    table = pd.DataFrame(
-        {f"tau={tau}": [v[f"{r}_{tag}"] for r in rows] for tag, tau in (("050", TAU_DEFAULT), ("018", TAU_LOW))},
-        index=rows,
-    )
+    cols = [(f"tau={tau}", tag) for tag, tau in (("050", TAU_DEFAULT), ("018", TAU_LOW))]
+    pad = max(len(r) for r in rows)
     print("\n== threshold metrics ==")
-    print(table.to_string(float_format=lambda x: f"{x:.4f}"))
+    print(" " * pad + "".join(f"  {head:>6}" for head, _ in cols))
+    for r in rows:
+        print(f"{r:<{pad}}" + "".join(f"  {v[f'{r}_{tag}']:>{max(len(head), 6)}.4f}" for head, tag in cols))
     print(f"subscribers found by lowering tau: +{v['extra_found_018']}")
     print(f"accuracy at 0.5 with the no class doubled: {v['accuracy_050_no_class_doubled']:.4f} (recall unchanged)")
 
