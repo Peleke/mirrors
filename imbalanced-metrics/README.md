@@ -1,13 +1,16 @@
-# imbalanced-metrics: scores, thresholds, and the metric that fits the objective
+# Pick a Metric for an Imbalanced Classifier in scikit-learn
 
-<!-- ASSET id=c2-episode kind=link source=youtube -->
-<!-- ASSET id=c2-issue kind=link source=substack -->
-Episode and issue links: added at publish.
+[Repo README](../README.md) · <!-- ASSET id=c2-episode kind=link source=youtube -->Video: added at publish
 
-A model that answers "no" to every customer of this bank scores 88% accuracy and finds none of the customers who
-subscribe. This is the written version of the video *Scores & Decisions: Turning Chances Into Choices*.
-It shows which numbers catch that failure, measured on one model: a random forest that predicts which bank customers
-will subscribe to a term deposit. Every number below is printed by `metrics.py` from the model's saved test-set scores.
+Class imbalance means one outcome is much rarer than the other. Here, about 12% of a bank's customers subscribe to a term deposit, so a model that answers "no" for everyone scores 88% accuracy and finds none of them.
+
+We measure one random forest on its saved test-set scores and work out which numbers catch that failure. Along the way, we'll:
+- Turn scores into calls with a threshold
+- Read the confusion matrix, precision, recall and F1
+- Compare AUROC, which ignores prevalence, with average precision, which is read against it
+- Choose the metric from the objective
+
+This is the written version of the video *Scores & Decisions: Turning Chances Into Choices*. Every number below is printed by `metrics.py`.
 
 ```sh
 git clone https://github.com/Peleke/mirrors.git
