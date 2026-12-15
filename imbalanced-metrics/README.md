@@ -19,9 +19,10 @@ uv run metrics.py
 uv run pytest
 ```
 
-`uv run pytest` checks the printed values against `data/expected_values.json`, the values the video's figures were
-built from, to within 1e-9. The dataset, the split and the scores file are described in
-[Data and Scores](#data-and-scores).
+> [!TIP]
+> `uv run pytest` checks the printed values against `data/expected_values.json`, the values the video's figures were
+> built from, to within 1e-9. The dataset, the split and the scores file are described in
+> [Data and Scores](#data-and-scores).
 
 ## Where We Start: 88 Percent for Knowing Nothing
 
@@ -182,8 +183,11 @@ On the test set the walk gives 0.4369 and `average_precision_score` gives 0.4364
 sklearn groups ties, the walk doesn't.
 
 A guesser's yeses land at random places in the list, so the precision at each one hovers around the share of yeses
-overall. **A guesser's AP is about the prevalence, 0.1170, and that is the baseline to read AP against.** On its own
+overall. On its own
 0.4364 reads low; divided by prevalence it is 3.73 times what guessing gets.
+
+> [!IMPORTANT]
+> A guesser's AP is about the prevalence, 0.1170, and that is the baseline to read AP against.
 
 ![Precision-recall curve against the guesser line](figures/08-ap-vs-prevalence.png)
 *The model's precision-recall curve against a guesser's flat line at prevalence (0.12); AP / prevalence = 3.73.*
@@ -197,6 +201,11 @@ AP describes the whole ranked list. A bank with a fixed budget calls the top k c
 ## Choosing the Metric From the Objective
 
 State the objective first, then pick the metric that measures it.
+
+- Don't miss subscribers: recall.
+- A wasted call is expensive: precision.
+- Work the list from the top down: average precision, read against prevalence.
+- Separate yeses from noes overall: AUROC.
 
 ![Objectives mapped to metrics](figures/09-objective-to-metric.png)
 *Objective to metric: don't miss subscribers → recall; a wasted call is expensive → precision; work the list top-down → AP, read against prevalence; separate yeses from noes overall → AUROC. The left rail lists the steps of the modelling workflow (CV is cross-validation); this episode covers the Metrics step.*
@@ -236,24 +245,24 @@ Part of *Evals and Experiments*.
 <!-- ASSET id=c2-next-part kind=link source=youtube -->
 Next part: link added at publish.
 
-## Metric Definitions
+## Metric Values
 
-Counts are from the confusion matrix (N = TP + FP + FN + TN = 9,043). Prevalence, the ranking metrics and the top-k
-metrics don't depend on τ, so both value columns match for them.
+Definitions and formulas are in the [classification metrics glossary](../glossary/classification-metrics.md). Values are on the
+test set (N = 9,043). Prevalence, the ranking metrics and the top-k metrics don't depend on τ, so both columns match for them.
 
-| metric | formula | what it answers | τ = 0.5 | τ = 0.18 | use it when |
-|---|---|---|---|---|---|
-| prevalence (π) | (TP + FN) / N | What share of customers said yes? | 0.1170 | 0.1170 | always: report it next to precision and AP |
-| accuracy | (TP + TN) / N | What share of calls and non-calls were right? | 0.8938 | 0.8725 | classes are close to balanced and both errors cost the same |
-| precision | TP / (TP + FP) | Of the customers we flagged, how many said yes? | 0.6485 | 0.4599 | each false alarm (wasted call) is expensive |
-| recall (TPR) | TP / (TP + FN) | Of the customers who said yes, how many did we flag? | 0.2023 | 0.5151 | each miss is expensive |
-| F1 | 2TP / (2TP + FP + FN), same as 2PR / (P + R) | Harmonic mean of precision and recall | 0.3084 | 0.4860 | both errors matter and there is no cost estimate |
-| specificity (TNR) | TN / (TN + FP) | Of the customers who said no, how many did we leave alone? | 0.9855 | 0.9198 | the cost of bothering a "no" customer matters |
-| false positive rate | FP / (FP + TN) = 1 − specificity | Of the customers who said no, how many did we flag? | 0.0145 | 0.0802 | reading a ROC curve; small even when false alarms outnumber hits |
-| AUROC | area under TPR vs FPR; P(s_yes > s_no) + ½·P(s_yes = s_no) | How often does a random yes outscore a random no? | 0.7875 | 0.7875 | separation overall; guesser 0.5 at any prevalence |
-| average precision | Σₙ (Rₙ − Rₙ₋₁) Pₙ | At each yes in the ranked list, what share of customers so far said yes, on average? | 0.4364 | 0.4364 | comparing models whose list is worked top-down; read against π |
-| precision@k | yeses in top k / k | Of the k highest-scored customers, how many said yes? | 0.4890 (k = 1,000) | 0.4890 | a fixed call budget k |
-| recall@k | yeses in top k / (TP + FN) | Of all the yeses, how many are in the top k? | 0.4622 (k = 1,000) | 0.4622 | a fixed budget, measured by coverage |
+| metric | value at τ = 0.5 | value at τ = 0.18 |
+|---|---|---|
+| [prevalence (π)](../glossary/classification-metrics.md#prevalence) | 0.1170 | 0.1170 |
+| [accuracy](../glossary/classification-metrics.md#accuracy) | 0.8938 | 0.8725 |
+| [precision](../glossary/classification-metrics.md#precision) | 0.6485 | 0.4599 |
+| [recall (TPR)](../glossary/classification-metrics.md#recall) | 0.2023 | 0.5151 |
+| [F1](../glossary/classification-metrics.md#f1) | 0.3084 | 0.4860 |
+| [specificity (TNR)](../glossary/classification-metrics.md#specificity) | 0.9855 | 0.9198 |
+| [false positive rate](../glossary/classification-metrics.md#false-positive-rate) | 0.0145 | 0.0802 |
+| [AUROC](../glossary/classification-metrics.md#auroc) | 0.7875 | 0.7875 |
+| [average precision](../glossary/classification-metrics.md#average-precision) | 0.4364 | 0.4364 |
+| [precision@k](../glossary/classification-metrics.md#precision-at-k) | 0.4890 (k = 1,000) | 0.4890 |
+| [recall@k](../glossary/classification-metrics.md#recall-at-k) | 0.4622 (k = 1,000) | 0.4622 |
 
 ## Data and Scores
 
@@ -270,16 +279,16 @@ metrics don't depend on τ, so both value columns match for them.
 
 ## Expected Output
 
-`uv run metrics.py`, trimmed:
+Run `uv run metrics.py`. You should see the following (output trimmed):
 
 ```text
 == test set ==
 customers      9043
 said yes       1058
 prevalence     0.1170
-...
+# snip
 AUROC                         0.7875
-...
+# snip
 average precision             0.4364
 ```
 
@@ -294,8 +303,3 @@ average precision             0.4364
 | `data/rf_scores.npz` | test labels and random-forest scores |
 | `data/expected_values.json` | the values the video's figures were built from |
 | `figures/` | stills from the video |
-
-## How This Was Made
-
-This README, `metrics.py` and the tests were drafted with AI assistance from the video's script and edited by the
-author. The figures are stills from the video. The model, the analysis and the metric choices are the author's.
