@@ -279,7 +279,7 @@ test set (N = 9,043). Prevalence, the ranking metrics and the top-k metrics don'
 
 ## Expected Output
 
-Run `uv run metrics.py`. You should see the following (output trimmed):
+Run `uv run metrics.py`. You should see:
 
 ```text
 == test set ==
