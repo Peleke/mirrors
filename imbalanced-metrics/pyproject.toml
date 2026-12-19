@@ -1,0 +1,15 @@
+[project]
+name = "mirrors-imbalanced-metrics"
+version = "0.0.0"
+description = "mirrors: reading a binary classifier under class imbalance (thresholds, confusion matrix, prevalence, AUROC vs AP)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scikit-learn>=1.5",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
