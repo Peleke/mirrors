@@ -1,33 +1,112 @@
-# mirrors
+# Evals and Experiments
 
-Companion code for a series on LLM evals, worked on a real database agent. Each folder pairs with one Substack issue
-and one YouTube episode, and covers one section of ARENA chapter 3 (LLM Evaluations): threat models and specs,
-datasets and baselines, running evals, agent evals, and control.
+An eval is a repeatable test of whether a model does the job you built it for. Without one, you find out from your customers: a supermarket's meal planner [served up a recipe for chlorine gas](https://www.theguardian.com/world/2023/aug/10/pak-n-save-savey-meal-bot-ai-app-malfunction-recipes), and an airline's chatbot [promised a grieving customer a refund](https://en.wikipedia.org/wiki/Moffatt_v._Air_Canada) that the airline then refused to pay.
 
-| folder | section | episode | issue |
+So you write an eval. Lucky you: now the product can be broken, and so can the eval that's supposed to catch it. There are at least four ways to break an eval:
+- **Property**: Measure the wrong thing. The number goes up, and nothing you care about does.
+- **Splits**: Let test data leak into training. You look brilliant until launch day.
+- **Metric**: Pick one that can't see the rare cases. On our data, a model that only ever says "no" scores 88%.
+- **Hypotheses**: Decide what counts as success after you've seen the results. Congratulations on your success.
+
+None of these raises an error.
+
+<p align="center">
+  <a href="imbalanced-metrics/README.md"><img src="docs/img/hero.png" alt="A model that answers no for every customer: 14 of 16 correct, both subscribers missed" width="700"></a>
+</p>
+
+That's the metric one, in the wild: 14 out of 16 correct, and it missed both of the customers we wanted.
+
+This is the companion repo for *Evals and Experiments*, where we learn to catch all four. We start with a plain old classifier, because it's the cheapest place to make these mistakes. Then, we pivot to LLM evals, where the vocabulary changes, but the grammar doesn't.
+
+## Table of Contents
+
+- [Episodes](#episodes)
+- [Getting Started](#getting-started)
+  - [Layout](#layout)
+  - [Setup](#setup)
+  - [Run the Numbers](#run-the-numbers)
+  - [Run the Tests](#run-the-tests)
+- [Glossary](#glossary)
+- [Roadmap](#roadmap)
+- [How This Was Made](#how-this-was-made)
+
+## Episodes
+
+The series is in progress, and we'll update the repo as we publish.
+
+| Part | Episode | Tutorial | Video |
 |---|---|---|---|
-| `u31-threat-models/` | [3.1] threat models, specification, capability vs propensity | pending | pending |
-| `u32-datasets-baselines/` | [3.2] gold sets and the do-nothing baseline | pending | pending |
-| `u33-running-evals/` | [3.3] running an eval and reading what it did | pending | pending |
-| `u34-agent-evals/` | [3.4] agent evals and elicitation | pending | pending |
-| `u35-control/` | [3.5] control: the eval in the merge path | pending | pending |
-| `results/` | the demo's pre-registered results | pending | pending |
-| `imbalanced-metrics/` | reading a classifier under class imbalance: thresholds, prevalence, AUROC vs average precision | <!-- ASSET id=c2-episode kind=link source=youtube --> added at publish | <!-- ASSET id=c2-issue kind=link source=substack --> added at publish |
+| 1 | 88% Accuracy From a Model That Always Says No | [Where We Start](imbalanced-metrics/README.md#where-we-start-88-percent-for-knowing-nothing) | added at publish |
+| 2 | Choosing a Metric for Imbalanced Classification | [`imbalanced-metrics/README.md`](imbalanced-metrics/README.md) | added at publish |
 
-The worked example (a database agent scored on fixtures with known answers) lives in its own repo, `db-agent-evals`.
+Both parts use the same data: 45,211 customers a Portuguese bank phoned about a term deposit, about 12% of whom said yes.
 
-ARENA chapter 3: https://learn.arena.education/chapter3_llm_evals/ . This repo doesn't copy ARENA's exercises; it
-applies the ideas to a different problem.
+## Getting Started
 
-## Run a folder
+Following along is the best way to lock in. Every number in the tutorial is printed by a script you can run, so you don't have to take our word for any of it.
+
+### Layout
+
+```text
+imbalanced-metrics/     Parts 1 and 2: the tutorial, the script and the tests
+  metrics.py            computes every number in the tutorial
+  data/                 one model's saved test-set scores, and the expected values
+  figures/              stills from the video
+
+glossary/               metric definitions and formulas, shared across episodes
+
+u31-… to u35-…          stubs for the LLM evals episodes (see Roadmap)
+results/                stub for the results of the final eval
+```
+
+### Setup
+
+You need [git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/). uv takes care of Python (3.11 or later) and the packages the first time you run something.
 
 ```sh
 git clone https://github.com/Peleke/mirrors.git
-cd mirrors/u31-threat-models
-uv run notebook.py
+cd mirrors/imbalanced-metrics
 ```
 
-## How this was made
+### Run the Numbers
 
-Scaffolding and plumbing (pyproject files, notebook stubs, this README's structure) were generated with AI
-assistance. Design decisions and notebook content are the author's.
+```sh
+uv run metrics.py
+```
+
+There's no training run to sit through: the script starts from saved scores. The [tutorial](imbalanced-metrics/README.md) explains what it prints.
+
+### Run the Tests
+
+```sh
+uv run pytest
+```
+
+You should see `50 passed`. The tests check the printed values against the ones the video's figures were built from.
+
+## Glossary
+
+Forgot which one recall is? Everybody does. Definitions, formulas and when to use each metric are in the [classification metrics glossary](glossary/classification-metrics.md).
+
+## Roadmap
+
+We're building as we go. This is the captain's log.
+
+> **12/20/2026**. Parts 1 and 2 are in the can. Next: the yardstick every model has to beat, a baseline that knows nothing.
+
+After that come the LLM evals, worked on an agent that answers questions from a database. The agent isn't public yet, and the folders below are stubs: they print their section headings, and that's it.
+
+| Folder | What it will cover |
+|---|---|
+| `u31-threat-models/` | Threat models, specs, and whether a model *can* do something or *will* |
+| `u32-datasets-baselines/` | Gold sets and the do-nothing baseline |
+| `u33-running-evals/` | Running an eval, and reading the transcript before the score |
+| `u34-agent-evals/` | Agent evals, and why a failed run isn't proof it can't |
+| `u35-control/` | Putting the eval in the merge path |
+| `results/` | The full eval, with the plan written down before the run |
+
+These follow the sections of [ARENA's LLM evals chapter](https://learn.arena.education/chapter3_llm_evals/), which is excellent, and which you should do. We don't copy its exercises; we apply its ideas to a different problem.
+
+## How This Was Made
+
+Scaffolding, plumbing and first drafts of the READMEs were generated with AI assistance. Design decisions and notebook content are the author's.
