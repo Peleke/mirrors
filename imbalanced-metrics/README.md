@@ -1,6 +1,6 @@
 # Pick a Metric for an Imbalanced Classifier in scikit-learn
 
-[Repo README](../README.md) · <!-- ASSET id=c2-episode kind=link source=youtube -->Video: added at publish
+[Repo README](../README.md) · Video: [Part 2](https://www.youtube.com/watch?v=eY2Zn6ejakI) · [Part 1](https://www.youtube.com/watch?v=GFzDvCZvspY)
 
 Class imbalance means one outcome is much rarer than the other. Here, about 12% of a bank's customers subscribe to a term deposit, so a model that answers "no" for everyone scores 88% accuracy and finds none of them.
 
