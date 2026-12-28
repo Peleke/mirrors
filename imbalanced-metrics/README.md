@@ -1,7 +1,7 @@
 # Pick a Metric for an Imbalanced Classifier in scikit-learn
 
 <!-- ASSET id=c2-thumb kind=image path=figures/thumb-c2.png source=thumbnail links-to=c2-episode -->
-[Repo README](../README.md) · [Glossary](../glossary/classification-metrics.md) · <!-- ASSET id=c2-episode kind=link source=youtube -->Video: added at publish
+[Repo README](../README.md) · [Glossary](../glossary/classification-metrics.md) · Video: [Part 2](https://www.youtube.com/watch?v=eY2Zn6ejakI) · [Part 1](https://www.youtube.com/watch?v=GFzDvCZvspY)
 
 Class imbalance means one outcome is much rarer than the other. Here, about 12% of a bank's customers subscribe to a term deposit, so a model that answers "no" for everyone scores 88% accuracy and finds none of them.
 
@@ -17,7 +17,7 @@ We measure that forest on its saved test-set scores and work out which numbers c
 - Compare AUROC, which ignores prevalence, with average precision, which is read against it
 - Choose the metric from the objective
 
-This is the written version of Part 2 of *Evals and Experiments*, "Choosing a Metric for Imbalanced Classification". Part 1, "88% Accuracy From a Model That Always Says No", explores the data. Every number below is printed by `metrics.py`:
+This is the written version of Part 2 of *Evals and Experiments*, ["Choosing a Metric for Imbalanced Classification"](https://www.youtube.com/watch?v=eY2Zn6ejakI). Part 1, ["88% Accuracy From a Model That Always Says No"](https://www.youtube.com/watch?v=GFzDvCZvspY), explores the data. Every number below is printed by `metrics.py`:
 
 ```sh
 git clone https://github.com/Peleke/mirrors.git

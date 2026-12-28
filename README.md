@@ -36,8 +36,8 @@ The series is in progress, and we'll update the repo as we publish.
 
 | Part | Episode | Tutorial | Video |
 |---|---|---|---|
-| 1 | 88% Accuracy From a Model That Always Says No | [Where We Start](imbalanced-metrics/README.md#where-we-start-88-percent-for-knowing-nothing) | added at publish |
-| 2 | Choosing a Metric for Imbalanced Classification | [`imbalanced-metrics/README.md`](imbalanced-metrics/README.md) | added at publish |
+| 1 | 88% Accuracy From a Model That Always Says No | [Where We Start](imbalanced-metrics/README.md#where-we-start-88-percent-for-knowing-nothing) | [Watch](https://www.youtube.com/watch?v=GFzDvCZvspY) |
+| 2 | Choosing a Metric for Imbalanced Classification | [`imbalanced-metrics/README.md`](imbalanced-metrics/README.md) | [Watch](https://www.youtube.com/watch?v=eY2Zn6ejakI) |
 
 Both parts use the same data: 45,211 customers a Portuguese bank phoned about a term deposit, about 12% of whom said yes.
 
