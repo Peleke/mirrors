@@ -1,16 +1,23 @@
 # Pick a Metric for an Imbalanced Classifier in scikit-learn
 
-[Repo README](../README.md) · <!-- ASSET id=c2-episode kind=link source=youtube -->Video: added at publish
+<!-- ASSET id=c2-thumb kind=image path=figures/thumb-c2.png source=thumbnail links-to=c2-episode -->
+[Repo README](../README.md) · [Glossary](../glossary/classification-metrics.md) · Video: [Part 2](https://www.youtube.com/watch?v=eY2Zn6ejakI) · [Part 1](https://www.youtube.com/watch?v=GFzDvCZvspY)
 
 Class imbalance means one outcome is much rarer than the other. Here, about 12% of a bank's customers subscribe to a term deposit, so a model that answers "no" for everyone scores 88% accuracy and finds none of them.
 
-We measure one random forest on its saved test-set scores and work out which numbers catch that failure. Along the way, we'll:
+Say you work at that bank, and your holiday bonus depends on sign-ups. You train a random forest, it scores 89% accuracy, and you start dialing. The model that says "no" to everyone scores 88%, and it has never sold a thing. If accuracy is all you've got, good luck telling them apart.
+
+By the end, you can answer the question your boss will ask: *"We can afford 1,000 calls. Who do we call, and how do you know the list is any good?"*
+
+(We made up the bonus and the budget. The customers are real.)
+
+We measure that forest on its saved test-set scores and work out which numbers catch the failure. Along the way, we'll:
 - Turn scores into calls with a threshold
 - Read the confusion matrix, precision, recall and F1
 - Compare AUROC, which ignores prevalence, with average precision, which is read against it
 - Choose the metric from the objective
 
-This is the written version of the video *Scores & Decisions: Turning Chances Into Choices*. Every number below is printed by `metrics.py`.
+This is the written version of Part 2 of *Evals and Experiments*, ["Choosing a Metric for Imbalanced Classification"](https://www.youtube.com/watch?v=eY2Zn6ejakI). Part 1, ["88% Accuracy From a Model That Always Says No"](https://www.youtube.com/watch?v=GFzDvCZvspY), explores the data. Every number below is printed by `metrics.py`:
 
 ```sh
 git clone https://github.com/Peleke/mirrors.git
@@ -28,7 +35,7 @@ uv run pytest
 
 The test set has 9,043 customers, and 1,058 of them subscribed. A model that answers "no" for everyone is right about
 all 7,985 who didn't. Its accuracy, the share of customers it gets right, is 0.8830 (88%). It finds none of the
-subscribers.
+subscribers. No subscribers, no bonus.
 
 The share of customers who said yes, 1,058 / 9,043 = 0.1170, is called **prevalence**. The always-"no" model scores
 1 − prevalence = 0.8830, so the rarer the yeses, the better knowing nothing looks.
@@ -36,7 +43,10 @@ The share of customers who said yes, 1,058 / 9,043 = 0.1170, is called **prevale
 ![An always-no model on a sample of test customers](figures/05-always-no.png)
 *An always-"no" model on a sample of test customers: right on every non-subscriber, wrong on every subscriber.*
 
-Accuracy rewards that model, so we need other metrics. To choose one, start from what a classifier outputs.
+Our trained forest scores 0.8938. That's about one percentage point better than a model that has never looked
+at a customer.
+
+Accuracy rewards the wrong model, so we need other metrics. To choose one, start from what a classifier outputs.
 
 ## A Score Is Not a Call
 
@@ -52,11 +62,12 @@ the rest are left alone. The default threshold is 0.5.
 
 The first is a 66-year-old manager with an average balance of €2,149 who said yes to the bank's previous campaign
 (`poutcome` = success in the figure). The second is a 45-year-old technician with an average balance of €1,003 whom
-the bank had never contacted before (`pdays` = −1). Both have a housing loan.
+the bank had never contacted before (`pdays` = −1). Both have a housing loan. Remember them; they'll be back.
 
 ## Two Report Cards
 
-A model now gives us two things to measure, and they answer different questions.
+Our 66-year-old now comes with two things attached: a score (0.69) and a call (yes). So does every other customer. We can
+grade either one, and they answer different questions.
 
 - **The scores** say how well the model orders customers, likeliest first. **Ranking metrics**, such as AUROC and
   average precision (both explained below), are computed from scores. They never pick a threshold, so moving τ can't
@@ -74,9 +85,9 @@ roc_auc_score(y_test, (rf_prob >= 0.5).astype(int))   # 0.5939  decisions: wrong
 ```
 
 On AUROC's scale, 0.5 is what random guessing scores and 1 is a perfect ranking. Same model, and the wrong number
-looks plausible. Accuracy failed the same way: 0.8830 for a model that learned nothing, with no error. Nothing
-type-checks a metric choice, so two habits do the checking: know the property you're measuring, and don't pick a metric
-that hides failure on the rare yeses.
+looks plausible. Accuracy failed the same way: 0.8830 for a model that learned nothing, with no error. There's no
+compiler here, so two habits do the checking: know the property you're measuring, and don't pick a metric that hides
+failure on the rare yeses.
 
 ## Four Ways to Land: The Confusion Matrix
 
@@ -89,6 +100,9 @@ Fix τ, and every customer lands in one of four boxes:
 
 ![Confusion matrix at threshold 0.5](figures/02-confusion-matrix.png)
 *The confusion matrix at τ = 0.5: 7,869 TN, 116 FP, 844 FN, 214 TP.*
+
+Our 66-year-old is one of the 214 true positives, and our technician is one of the 7,869 true negatives. The expensive box
+is the 844: customers who said yes, and whom the model skips at this threshold.
 
 The four boxes cover every customer, so every threshold metric is a ratio of them.
 
@@ -113,7 +127,8 @@ two thresholds:
 | 0.18 | 545 | 640 | 513 | 7,345 | 0.8725 | 0.5151 |
 
 Lowering τ to 0.18 drops accuracy from 0.8938 to 0.8725 and finds 331 more subscribers. Judged by accuracy, you'd keep
-the setting that misses them. We chose 0.18 for illustration; it is not the model's tuned threshold.
+the setting that misses them. Judged by recall, you get your bonus. We chose 0.18 for illustration; it is not the
+model's tuned threshold.
 
 ![Confusion matrix and metrics at threshold 0.18](figures/04-threshold-018.png)
 *At τ = 0.18 accuracy drops from 0.8938 to 0.8725 while subscribers found rise from 214 to 545. The "−331 subscribers" chip under the struck-out default row counts the subscribers τ = 0.5 misses that τ = 0.18 finds.*
@@ -133,12 +148,12 @@ prevalence still shapes each threshold metric differently.
   more false alarms.
 - **F1** weighs a miss and a false alarm equally. That is rarely the real trade.
 
-The two ranking metrics handle prevalence in opposite ways.
+The two ranking metrics handle prevalence in opposite ways. We'll start with the one that ignores it.
 
 ## AUROC: Pick a Yes, Pick a No
 
 Pick one random customer who said yes and one who said no. **AUROC** is the probability that the yes gets the higher
-score, with a tie counted as half a win.
+score, with a tie counted as half a win. Our 66-year-old (0.69) and our technician (0.06) are one such pair, and the yes wins.
 
 Five customers make it concrete. Two said yes, scored 0.9 and 0.3. Three said no, scored 0.7, 0.4 and 0.1. That is six
 yes-no pairs. The 0.9 beats all three noes; the 0.3 beats only the 0.1. The yes wins 4 of 6, and `roc_auc_score`
@@ -170,6 +185,9 @@ TPR·π / (TPR·π + FPR·(1 − π)). Hold TPR and FPR fixed and lower π, and 
 
 ## Average Precision: Walk Down the List
 
+AUROC grades every pair in the test set, including the ones at the bottom of the list that nobody will ever call. You
+have 1,000 calls, and they all go to the top. We need a metric that cares what's up there.
+
 **Average precision** (AP) has a walk-down reading: rank customers by score, walk down the list, write down the
 precision so far each time you reach a yes, and average those numbers.
 
@@ -183,8 +201,7 @@ On the test set the walk gives 0.4369 and `average_precision_score` gives 0.4364
 sklearn groups ties, the walk doesn't.
 
 A guesser's yeses land at random places in the list, so the precision at each one hovers around the share of yeses
-overall. On its own
-0.4364 reads low; divided by prevalence it is 3.73 times what guessing gets.
+overall. On its own, 0.4364 reads low; divided by prevalence, it is 3.73 times what guessing gets.
 
 > [!IMPORTANT]
 > A guesser's AP is about the prevalence, 0.1170, and that is the baseline to read AP against.
@@ -192,11 +209,14 @@ overall. On its own
 ![Precision-recall curve against the guesser line](figures/08-ap-vs-prevalence.png)
 *The model's precision-recall curve against a guesser's flat line at prevalence (0.12); AP / prevalence = 3.73.*
 
-AP describes the whole ranked list. A bank with a fixed budget calls the top k customers. With k = 1,000:
+AP describes the whole ranked list. A bank with a fixed budget calls the top k customers, and yours can afford
+k = 1,000:
 
 - **precision@k**: 489 of the top 1,000 subscribed, so precision@1000 = 0.4890.
 - **recall@k**: those 489 are 0.4622 of the 1,058 subscribers.
 - A guesser expects 117.0 subscribers in 1,000 calls; the model finds 4.18 times as many.
+
+Same phone, same 1,000 calls: 489 subscribers on the list, where guessing gets you 117.
 
 ## Choosing the Metric From the Objective
 
@@ -214,7 +234,10 @@ We don't have the bank's costs, so assume a call costs far less than a new accou
 costs more than a wasted call, and recall matters: the bank wants every subscriber its calls can reach. But the call
 budget is fixed, so the team works the list from the top down. That is why average precision, read against
 prevalence, is the metric for comparing models: it scores the list in the order the team works it. A lower threshold
-then decides whom to call.
+then decides whom to call: τ = 0.5 flags 330 customers, τ = 0.18 flags 1,185, and a budget of 1,000 sits in between.
+
+So, back to your boss. Who do we call? The top 1,000 on the forest's list. How do we know the list is any good? Its AP is
+3.73 times prevalence, and 489 of those 1,000 subscribed. Accuracy never comes up.
 
 The right metric isn't always in a textbook. An AI coach, for example, might need a yes-or-no check that it never gives
 medical advice its license doesn't allow. ARENA's [Intro to Evals](https://learn.arena.education/chapter3_llm_evals/01_intro_evals/)
@@ -243,7 +266,7 @@ It needs a cost per call and a value per account, which this example doesn't hav
 
 Part of *Evals and Experiments*.
 <!-- ASSET id=c2-next-part kind=link source=youtube -->
-Next part: link added at publish.
+Next part: the yardstick every model has to beat, a baseline that knows nothing. Link added at publish.
 
 ## Metric Values
 
